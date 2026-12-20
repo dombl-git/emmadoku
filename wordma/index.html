@@ -250,6 +250,7 @@ kbd{font:600 12.5px var(--sans);background:var(--accent-soft);border:1px solid #
 }
 </style>
 <link rel="stylesheet" href="../shared/games.css">
+<script src="../shared/save.js"></script>
 </head>
 <body>
 
@@ -384,15 +385,42 @@ const keyEls={};
 /* ---------- Game state ---------- */
 let G=null,screen='home',busy=false,modalOpen=false,statsTimer=0;
 
-function newGame(animate){
+/* ---------- Saving (shared/save.js) ---------- */
+const SAVE=window.Saves?Saves.store('wordma'):null;
+function saveCurrent(){if(SAVE&&G&&!G.over&&G.guesses.length)SAVE.set('current',{v:1,answer:G.answer,guesses:G.guesses,hard:!!G.hard});}
+function clearCurrent(){if(SAVE)SAVE.remove('current');}
+function recordResult(won,gaveUp){
+  recordStats(won,G.guesses.length);clearCurrent();
+  if(window.Saves)Saves.finish('wordma',Object.assign({won,guesses:G.guesses.length,hard:!!G.hard,word:G.answer},gaveUp?{gaveUp:true}:{}));
+}
+// An unfinished word from an earlier visit, or null
+function savedGame(){
+  const d=SAVE&&SAVE.get('current',null);
+  const ok=!!d&&d.v===1&&typeof d.answer==='string'&&/^[a-z]{5}$/.test(d.answer)&&Array.isArray(d.guesses)&&d.guesses.length>0&&d.guesses.length<ROWS
+    &&d.guesses.every(w=>typeof w==='string'&&VALID.has(w))&&!d.guesses.includes(d.answer);
+  if(!ok&&d)clearCurrent();
+  return ok?d:null;
+}
+
+// Starts a fresh word, or with  from  rebuilds a saved unfinished one.
+function newGame(animate,from){
   clearTimeout(statsTimer);busy=false;
-  G={answer:pickAnswer(),guesses:[],marks:[],cur:'',over:false,won:false,hard:null};
+  if(!from)clearCurrent();
+  G={answer:from?from.answer:pickAnswer(),guesses:[],marks:[],cur:'',over:false,won:false,hard:from?!!from.hard:null};
   for(let r=0;r<ROWS;r++){
     rowEls[r].className='row'+(r===0?' cur':'');
     for(const t of tiles[r]){t.className='tile';t.textContent='';t.removeAttribute('aria-label');}
   }
   for(const ch in keyEls){keyEls[ch].className='k';delete keyEls[ch].dataset.s;}
   afterEl.classList.remove('show');
+  if(from){
+    from.guesses.forEach((w,r)=>{
+      const m=score(w,G.answer);G.guesses.push(w);G.marks.push(m);rowEls[r].classList.remove('cur');
+      tiles[r].forEach((t,i)=>{t.textContent=w[i];t.classList.add(m[i]);t.setAttribute('aria-label',w[i].toUpperCase()+', '+LABEL[m[i]]);});
+      paintKeys(w,m);
+    });
+    rowEls[G.guesses.length].classList.add('cur');
+  }
   updateChip();refreshHome();
   if(animate&&!reduceMotion){boardEl.classList.remove('enter');void boardEl.offsetWidth;boardEl.classList.add('enter');setTimeout(()=>boardEl.classList.remove('enter'),900);}
 }
@@ -445,11 +473,13 @@ function submit(){
   updateChip();
   const m=score(w,G.answer);
   G.guesses.push(w);G.marks.push(m);G.cur='';
+  // Saved before the flip animation, so a refresh can't undo a guess or dodge a loss.
+  const won=w===G.answer,done=won||G.guesses.length===ROWS;
+  if(done){G.over=true;G.won=won;recordResult(won);}else saveCurrent();
   busy=true;rowEls[r].classList.remove('cur');
   reveal(r,w,m,()=>{
     busy=false;paintKeys(w,m);announce(w,m);
-    const won=w===G.answer;
-    if(won||G.guesses.length===ROWS)finish(won);
+    if(done)finish(won);
     else rowEls[r+1].classList.add('cur');
     refreshHome();
   });
@@ -476,8 +506,6 @@ function announce(w,m){$('sr').textContent=[...w].map((c,i)=>c.toUpperCase()+' '
 
 const PRAISE=['Unreal!','Brilliant!','Lovely!','Nicely done!','Got it!','Close call!'];
 function finish(won){
-  G.over=true;G.won=won;
-  recordStats(won,G.guesses.length);
   const r=G.guesses.length-1;
   if(won){
     toast(PRAISE[r],2000);
@@ -498,7 +526,7 @@ function recordStats(won,n){
 }
 function giveUp(){
   if(!G||G.over||!G.guesses.length)return;
-  G.over=true;recordStats(false,G.guesses.length);
+  G.over=true;recordResult(false,true);
   toast(`The word was <b>${G.answer.toUpperCase()}</b>`,3200,true);
   newGame(true);
 }
@@ -708,7 +736,7 @@ $('afterNew').addEventListener('click',()=>newGame(true));
 $('afterStats').addEventListener('click',openStats);
 
 applySettings();
-newGame(false);
+newGame(false,savedGame());
 
 </script>
 <script src="../shared/games.js"></script>

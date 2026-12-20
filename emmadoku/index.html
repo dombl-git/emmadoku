@@ -294,6 +294,7 @@ kbd{font:600 12.5px var(--sans);background:var(--accent-soft);border:1px solid #
 }
 </style>
 <link rel="stylesheet" href="../shared/games.css">
+<script src="../shared/save.js"></script>
 </head>
 <body>
 
@@ -741,6 +742,7 @@ function render(){
   seg.classList.toggle('cand',cand);numpad.classList.toggle('cand',cand);
   seg.querySelectorAll('button').forEach(b=>{const on=b.dataset.mode===S.mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
   autoChk.checked=S.auto;
+  persistSoon();
 }
 function pop(i){const v=valEls[i];v.classList.remove('pop');void v.offsetWidth;v.classList.add('pop');}
 function shake(i){const c=cells[i];c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}
@@ -867,6 +869,7 @@ function win(){
   const ms=tNow(),diff=S.diff,key='emmadoku.best.'+diff,prev=parseInt(store.get(key)||store.get('ninefold.best.'+diff)||'',10);
   let best=isFinite(prev)?prev:null,isBest=false;
   if(S.hints===0&&(best===null||ms<best)){best=ms;isBest=true;store.set(key,String(Math.round(ms)));}
+  recordWin(ms);
   S.selected=-1;render();timerEl.textContent=fmt(ms);
   game.classList.add('won');
   cells.forEach(c=>c.classList.remove('flash'));
@@ -923,6 +926,7 @@ function showHome(){
   if(S&&S.active&&!S.won)tStop();
   closeMenu();screen='home';home.classList.remove('hide');game.classList.remove('show');
   game.setAttribute('aria-hidden','true');home.removeAttribute('aria-hidden');
+  persistNow();
   const ok=S&&S.active&&!S.won;
   $('continueBtn').hidden=!ok;
   if(ok)$('contSub').textContent=`${LABEL[S.diff]} · ${fmt(tNow())}`;
@@ -1087,6 +1091,48 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();
 });
 
+
+/* ---------- Saving: games in progress, stats and history (shared/save.js) ---------- */
+const SAVE=window.Saves?Saves.store('emmadoku'):null;
+const digits=s=>s.split('').map(Number);
+const packSnap=s=>({values:Array.from(s.values).join(''),notes:Array.from(s.notes),auto:!!s.auto,manual:s.manual?Array.from(s.manual):null,wrong:[...s.wrong],hinted:[...s.hinted]});
+const unpackSnap=u=>({values:digits(u.values),notes:Uint16Array.from(u.notes),auto:!!u.auto,manual:u.manual?Uint16Array.from(u.manual):null,wrong:(u.wrong||[]).slice(),hinted:(u.hinted||[]).slice()});
+let persistTimer=0;
+function persistNow(){
+  clearTimeout(persistTimer);persistTimer=0;
+  if(!SAVE||!S||!S.active||S.won)return;
+  SAVE.set('current',Object.assign({v:1,diff:S.diff,solution:Array.from(S.solution).join(''),given:Array.from(S.given,g=>g?1:0).join(''),
+    selected:S.selected,mode:S.mode,hints:S.hints,errors:S.errors,ms:Math.round(tNow()),undo:S.undo.slice(-40).map(packSnap)},packSnap(S)));
+}
+function persistSoon(){if(SAVE&&!persistTimer)persistTimer=setTimeout(persistNow,400);}
+addEventListener('pagehide',persistNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persistNow();});
+function recordWin(ms){
+  if(!SAVE)return;
+  clearTimeout(persistTimer);persistTimer=0;SAVE.remove('current');
+  const st=SAVE.get('stats',{}),s=Object.assign({solved:0,totalMs:0,perfect:0},st[S.diff]);
+  s.solved++;s.totalMs+=Math.round(ms);if(!S.errors&&!S.hints)s.perfect++;
+  st[S.diff]=s;SAVE.set('stats',st);
+  Saves.finish('emmadoku',{diff:S.diff,ms:Math.round(ms),errors:S.errors,hints:S.hints});
+}
+// On page load: bring back an unfinished grid and offer it as "Continue" on the home screen.
+function restoreSaved(){
+  const d=SAVE&&SAVE.get('current',null);
+  const ok=d&&d.v===1&&LABEL[d.diff]&&/^[1-9]{81}$/.test(d.solution)&&/^[01]{81}$/.test(d.given)&&/^[0-9]{81}$/.test(d.values)&&Array.isArray(d.notes)&&d.notes.length===81;
+  if(!ok){if(d)SAVE.remove('current');return;}
+  try{
+    const snap=unpackSnap(d);
+    S={diff:d.diff,solution:digits(d.solution),given:d.given.split('').map(c=>c==='1'),values:snap.values,notes:snap.notes,
+       selected:Number.isInteger(d.selected)&&d.selected<81?d.selected:-1,mode:d.mode==='cand'?'cand':'normal',auto:snap.auto,manual:snap.manual,
+       undo:(Array.isArray(d.undo)?d.undo:[]).map(unpackSnap),wrong:new Set(snap.wrong),hinted:new Set(snap.hinted),
+       hints:d.hints|0,errors:d.errors|0,won:false,paused:false,active:true};
+  }catch(e){S=null;SAVE.remove('current');return;}
+  modePref=S.mode;T.acc=Math.max(0,+d.ms||0);T.running=false;
+  $('diffLabel').textContent=LABEL[S.diff];timerEl.textContent=fmt(T.acc);updateErrors(false);
+  render();
+  $('continueBtn').hidden=false;$('contSub').textContent=`${LABEL[S.diff]} · ${fmt(T.acc)}`;
+}
+restoreSaved();
 </script>
 <script src="../shared/games.js"></script>
 </body>

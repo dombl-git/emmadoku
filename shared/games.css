@@ -40,6 +40,8 @@ a.gcard:hover{background:var(--accent-soft);border-color:#f3c6d6}
 .gcard.soon,.hcard.soon{cursor:default}
 .gcard.soon .gicon,.gcard.soon .gtxt,.hcard.soon .gicon,.hcard.soon .htxt{opacity:.55}
 .gcard.soon .gtag,.hcard.soon .gtag{background:#f3ecef;color:var(--muted);border-color:var(--line)}
+.gfoot{display:flex;gap:8px;margin:16px 0 0}
+.gfoot .gall{flex:1;margin:0}
 .gall{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 0;padding:12px;border-radius:14px;color:var(--accent-deep);font:650 15px var(--sans);text-decoration:none;transition:background .15s}
 .gall:hover{background:var(--accent-soft)}
 .gcard:focus-visible,.gchip:focus-visible,.gall:focus-visible,.hcard:focus-visible{outline:2px solid var(--accent-deep);outline-offset:2px}
@@ -55,3 +57,14 @@ a.hcard:active{transform:translateY(-1px) scale(.99)}
 .htxt small{display:block;font:400 14.5px/1.4 var(--sans);color:var(--muted);margin-top:4px}
 .htxt em{display:block;font:600 12.5px/1.35 var(--sans);font-style:normal;color:var(--accent-deep);margin-top:8px;font-variant-numeric:tabular-nums}
 .hplay{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 14px rgba(214,102,143,.25);transition:transform .16s}
+
+/* Progress strip on the site's home page */
+.hub-progress{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 26px;margin:22px auto 0;padding:16px 20px;max-width:640px;border-radius:22px;background:rgba(255,252,250,.7);border:1px solid #f3e3e8;box-shadow:var(--soft);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:rise .55s cubic-bezier(.2,.8,.2,1) .45s both}
+.pstat{display:flex;flex-direction:column;align-items:center;min-width:72px}
+.pn{display:inline-flex;align-items:center;gap:5px;font:700 24px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.pn svg{color:var(--accent-deep);margin-top:-2px}
+.pl{font:600 11px/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.pmore{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:650 15px var(--sans);text-decoration:none;box-shadow:0 6px 14px rgba(214,102,143,.22);transition:transform .15s,filter .15s}
+.pmore:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.pmore:focus-visible{outline:2px solid var(--accent-deep);outline-offset:2px}

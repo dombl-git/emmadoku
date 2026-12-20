@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fbf4f0">
+<meta name="description" content="Your stats, records and streaks across Emmadoku Games.">
+<title>Your stats · Emmadoku Games</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../shared/games.css">
+<style>
+:root{
+  color-scheme:light;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --surface:#fffcfa; --ink:#3d2a34; --muted:#8c7680; --line:#efe0de;
+  --accent:#f3a3bd; --accent-deep:#d6668f; --accent-ink:#47202f; --accent-soft:#fdeef3;
+  --blush:#fbd5e1; --lav:#e7ddf7; --mint:#cfeee3; --peach:#fde1d1; --butter:#fbf0c6;
+  --soft:0 1px 2px rgba(140,80,104,.06),0 6px 18px rgba(140,80,104,.07);
+  --shadow:0 22px 60px rgba(140,80,104,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  background:
+    radial-gradient(620px 460px at 12% 8%,var(--blush),transparent 64%),
+    radial-gradient(600px 460px at 92% 18%,var(--lav),transparent 62%),
+    radial-gradient(720px 520px at 72% 104%,var(--peach),transparent 62%),
+    radial-gradient(520px 420px at 0% 98%,var(--mint),transparent 62%),
+    #fbf4f0;
+  background-attachment:fixed}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+a{color:var(--accent-deep)}
+button{font-family:inherit;color:inherit}
+.page{max-width:760px;margin:0 auto;padding:22px 16px calc(48px + env(safe-area-inset-bottom))}
+.back{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 12px;border-radius:999px;background:rgba(255,252,250,.8);border:1px solid #f3e3e8;color:var(--accent-ink);font:650 15px var(--sans);text-decoration:none;box-shadow:var(--soft)}
+.back:hover{border-color:var(--accent)}
+.head{text-align:center;margin:26px 0 26px;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.head h1{font:700 clamp(38px,9vw,54px)/1.05 var(--serif);letter-spacing:-.025em;margin:0;color:var(--accent-ink)}
+.head p{font:400 clamp(17px,4.2vw,20px)/1.4 var(--serif);color:var(--muted);margin:10px 0 0}
+.overview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.ov{background:var(--surface);border:1px solid #f3e3e8;border-radius:20px;padding:16px 10px 14px;text-align:center;box-shadow:var(--soft);animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--n)*.05s)}
+.ov .n{display:inline-flex;align-items:center;gap:5px;font:700 28px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.ov .n svg{color:var(--accent-deep)}
+.ov .l{font:600 11px/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.card{background:var(--surface);border:1px solid #f3e3e8;border-radius:26px;padding:22px;margin-bottom:18px;box-shadow:var(--soft);animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.2s + var(--n)*.07s)}
+.card-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.card-head .gicon{width:52px;height:52px;border-radius:16px;font-size:24px}
+.card-head h2{flex:1;font:700 26px/1.1 var(--serif);letter-spacing:-.01em;margin:0;color:var(--accent-ink)}
+.card-head h2 small{display:block;font:400 14px/1.35 var(--sans);letter-spacing:0;color:var(--muted);margin-top:3px}
+.play{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:650 14.5px var(--sans);text-decoration:none;box-shadow:0 6px 14px rgba(214,102,143,.22);flex:none}
+.play:hover{filter:brightness(1.03)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:18px}
+.tile{background:#fdf7f5;border:1px solid var(--line);border-radius:16px;padding:14px 8px 12px;text-align:center}
+.tile .n{font:700 26px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.tile .l{font:600 11px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+h3{font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#ad8394;margin:20px 0 10px}
+table{width:100%;border-collapse:separate;border-spacing:0;font:400 15px var(--sans);font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:right}
+th{font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:#fdf7f5}
+td:first-child,th:first-child{text-align:left;font-weight:650;color:var(--accent-ink)}
+tr+tr td{border-top:1px solid var(--line)}
+.note{font:400 13px/1.45 var(--sans);color:var(--muted);margin:8px 2px 0}
+.bars{display:flex;flex-direction:column;gap:6px}
+.br{display:flex;align-items:center;gap:10px}
+.br .bl{width:14px;font:700 14px var(--sans);color:var(--muted);text-align:center}
+.br .bt{flex:1}
+.br i{display:block;font-style:normal;min-width:30px;width:var(--w);height:26px;padding:0 10px;border-radius:9px;background:#f1e7eb;color:var(--muted);font:700 13.5px/26px var(--sans);text-align:right;font-variant-numeric:tabular-nums;animation:grow .8s cubic-bezier(.2,.8,.2,1) .2s both}
+.br i.hl{background:var(--accent);color:var(--accent-ink)}
+@keyframes grow{from{width:30px}}
+.recent{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.recent li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font:400 14.5px/1.4 var(--sans)}
+.recent li+li{border-top:1px solid var(--line)}
+.recent .when{flex:none;color:var(--muted);font-size:13.5px}
+.empty{font:400 15px/1.5 var(--sans);color:var(--muted);margin:0}
+.backup p{font:400 15px/1.55 var(--sans);margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:14px;font:650 15px var(--sans);cursor:pointer;transition:filter .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 16px rgba(214,102,143,.22)}
+.btn.ghost{background:var(--accent-soft);color:var(--ink)}
+.btn.danger{background:#d95b42;color:#fff}
+.btn:hover{filter:brightness(1.03)}
+.btn:focus-visible,.back:focus-visible,.play:focus-visible{outline:2px solid var(--accent-deep);outline-offset:2px}
+textarea{width:100%;min-height:84px;margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fdf7f5;color:var(--ink);font:400 13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;word-break:break-all}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.sub{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+input[type=file]{display:none}
+dialog{width:min(420px,calc(100% - 32px));border:1px solid var(--line);border-radius:24px;padding:30px 24px 22px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);text-align:center}
+dialog::backdrop{background:rgba(92,52,68,.24);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+dialog h2{font:700 28px/1.15 var(--serif);margin:0 0 10px;color:var(--accent-ink)}
+dialog p{font:400 15.5px/1.5 var(--sans);color:var(--muted);margin:0 0 20px}
+dialog .row{flex-direction:column}
+.toast{position:fixed;left:50%;bottom:28px;z-index:30;max-width:calc(100vw - 32px);transform:translate(-50%,16px);background:#4a3340;color:#fff4f7;padding:12px 18px;border-radius:14px;font:600 14.5px/1.4 var(--sans);text-align:center;box-shadow:0 8px 22px rgba(74,51,64,.22);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.2,.3,1)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:560px){
+  .overview{grid-template-columns:repeat(2,1fr)}
+  .card{padding:18px 16px}
+  .card-head h2{font-size:23px}
+  th,td{padding:9px 8px;font-size:14px}
+  th{font-size:10px;letter-spacing:.05em}
+  .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="back" href="../"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All games</a>
+  <header class="head"><h1>Your stats</h1><p>Everything you’ve played in this browser.</p></header>
+  <section class="overview" id="overview" aria-label="Overview"></section>
+  <div id="games"></div>
+  <section class="card backup" id="backup" style="--n:9" aria-labelledby="backupTitle">
+    <div class="card-head"><h2 id="backupTitle">Back up and restore<small>Keep your progress safe, or move it to another device.</small></h2></div>
+    <p>Your progress lives in this browser only. Clearing your browser data removes it. Save a backup now and then, and restore it here or on any other phone or computer.</p>
+    <div class="row">
+      <button class="btn primary" id="copyCode" type="button">Copy backup code</button>
+      <button class="btn ghost" id="download" type="button">Download backup file</button>
+    </div>
+    <textarea id="codeOut" readonly hidden aria-label="Your backup code"></textarea>
+    <div class="sub">
+      <h3 style="margin-top:0">Restore</h3>
+      <textarea id="codeIn" placeholder="Paste a backup code here" aria-label="Backup code to restore"></textarea>
+      <div class="row">
+        <button class="btn primary" id="restoreCode" type="button">Restore from code</button>
+        <button class="btn ghost" id="pickFile" type="button">Restore from a file</button>
+        <input type="file" id="fileIn" accept=".json,application/json,text/plain">
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="confirm">
+  <h2>Replace your progress?</h2>
+  <p id="confirmText"></p>
+  <div class="row"><button class="btn danger" id="confirmYes" type="button">Replace my progress</button><button class="btn ghost" id="confirmNo" type="button">Cancel</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../shared/save.js"></script>
+<script src="../shared/games.js"></script>
+<script>
+'use strict';
+(function(){
+const EG=window.EmmadokuGames,SV=window.Saves,$=id=>document.getElementById(id);
+const toastEl=$('toast');let toastTimer=0;
+function toast(msg,ms=2600){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),ms);}
+if(!EG||!SV){$('games').innerHTML='<p class="empty">Stats couldn’t load. Try refreshing the page.</p>';return;}
+const esc=EG.esc;
+
+function when(t){
+  const d=new Date(t),today=new Date();today.setHours(0,0,0,0);
+  const day=new Date(d);day.setHours(0,0,0,0);
+  const diff=Math.round((today-day)/864e5);
+  return diff===0?'Today':diff===1?'Yesterday':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:d.getFullYear()===today.getFullYear()?undefined:'numeric'});
+}
+
+function render(){
+  const ds=SV.dayStreak(),done=SV.read('site.finished',0)|0;
+  $('overview').innerHTML=[
+    [`${EG.icon.flame}${ds.current}`,'Day streak'],[ds.best,'Best day streak'],[ds.days,'Days played'],[done,'Games finished']
+  ].map(([n,l],i)=>`<div class="ov" style="--n:${i}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+
+  $('games').innerHTML=EG.GAMES.filter(g=>EG.urlFor(g)).map((g,i)=>{
+    const st=EG.stats(g),hist=EG.history(g).slice(-5).reverse();
+    let body='';
+    if(!st&&!hist.length)body='<p class="empty">Not played yet.</p>';
+    else if(st){
+      const played=hist.length||(st.tiles||[]).some(t=>+t.value>0);
+      if(!played)body='<p class="empty">Not played yet. Your records will show up here.</p>';
+      else{
+        if(st.tiles)body+=`<div class="tiles">${st.tiles.map(t=>`<div class="tile"><div class="n">${esc(t.value)}</div><div class="l">${esc(t.label)}</div></div>`).join('')}</div>`;
+        if(st.table)body+=`<table><thead><tr>${st.table.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${st.table.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>${st.table.note?`<p class="note">${esc(st.table.note)}</p>`:''}`;
+        if(st.bars&&st.bars.items.some(b=>b.value>0)){
+          const max=Math.max(1,...st.bars.items.map(b=>b.value));
+          body+=`<h3>${esc(st.bars.title||'')}</h3><div class="bars">${st.bars.items.map(b=>`<div class="br"><span class="bl">${esc(b.label)}</span><div class="bt"><i class="${b.highlight?'hl':''}" style="--w:${Math.max(8,Math.round(b.value/max*100))}%">${b.value}</i></div></div>`).join('')}</div>`;
+        }
+      }
+    }
+    if(hist.length)body+=`<h3>Recent games</h3><ul class="recent">${hist.map(e=>{let txt='';try{txt=st&&st.recent?st.recent(e):'Finished a game';}catch(x){txt='Finished a game';}return `<li><span>${esc(txt)}</span><span class="when">${esc(when(e.t))}</span></li>`;}).join('')}</ul>`;
+    return `<section class="card" style="--n:${i}" aria-label="${esc(g.name)}"><div class="card-head">${EG.tile(g)}<h2>${esc(g.name)}<small>${esc(g.about||'')}</small></h2><a class="play" href="${esc(EG.urlFor(g))}">Play</a></div>${body}</section>`;
+  }).join('');
+}
+render();
+addEventListener('pageshow',e=>{if(e.persisted)render();});
+
+/* ---------- Backup ---------- */
+async function copyText(text){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true;}}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();return ok;
+}
+$('copyCode').addEventListener('click',async()=>{
+  const code=await SV.exportCode(),out=$('codeOut');
+  out.value=code;out.hidden=false;
+  const ok=await copyText(code);
+  if(ok)toast('Backup code copied. Paste it somewhere safe, like a note or a message to yourself.',4200);
+  else{out.focus();out.select();toast('Select the code below and copy it.');}
+});
+$('download').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(SV.exportData(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`emmadoku-games-backup-${SV.dayKey()}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('Backup file saved.');
+});
+
+let pendingBackup=null;
+function describe(backup){
+  const parts=EG.GAMES.map(g=>{let n=0;try{n=(JSON.parse(backup.data[g.id+'.history']||'[]')||[]).length;}catch(e){}return n?`${g.name}: ${n} game${n>1?'s':''}`:'';}).filter(Boolean);
+  const date=backup.at?new Date(backup.at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';
+  return `This browser’s progress will be replaced with the backup${date?` from ${date}`:''}${parts.length?` (${parts.join(', ')})`:''}. This can’t be undone.`;
+}
+async function startRestore(text){
+  try{pendingBackup=await SV.parseBackup(text);}catch(e){toast(e.message||'That backup couldn’t be read.',3600);return;}
+  if(!Object.keys(pendingBackup.data).length){toast('That backup has no progress in it.');return;}
+  $('confirmText').textContent=describe(pendingBackup);
+  const dlg=$('confirm');if(typeof dlg.showModal==='function')dlg.showModal();else if(confirm(describe(pendingBackup)))finishRestore();
+}
+function finishRestore(){
+  if(!pendingBackup)return;
+  SV.importData(pendingBackup);pendingBackup=null;
+  location.replace(location.pathname+'?restored=1#backup');
+}
+$('restoreCode').addEventListener('click',()=>{const t=$('codeIn').value.trim();if(!t){toast('Paste a backup code first.');return;}startRestore(t);});
+$('pickFile').addEventListener('click',()=>$('fileIn').click());
+$('fileIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>startRestore(String(r.result));r.onerror=()=>toast('That file couldn’t be read.');r.readAsText(f);});
+$('confirmYes').addEventListener('click',()=>{$('confirm').close();finishRestore();});
+$('confirmNo').addEventListener('click',()=>{$('confirm').close();pendingBackup=null;});
+if(/[?&]restored=1/.test(location.search)){history.replaceState(null,'',location.pathname+'#backup');setTimeout(()=>toast('Progress restored.'),300);}
+})();
+</script>
+</body>
+</html>

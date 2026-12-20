@@ -43,7 +43,8 @@ body::before{content:"";position:fixed;inset:-50%;z-index:-1;pointer-events:none
 .title{font:700 clamp(40px,9.5vw,62px)/1.02 var(--serif);letter-spacing:-.025em;margin:0;color:var(--accent-ink);animation:rise .6s cubic-bezier(.2,.8,.2,1) .1s both}
 .tag{font:400 clamp(18px,4.4vw,22px)/1.4 var(--serif);color:var(--muted);margin:14px auto 36px;max-width:440px;animation:rise .6s cubic-bezier(.2,.8,.2,1) .18s both}
 .hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;text-align:left}
-.hub-foot{margin:34px auto 0;max-width:420px;font:400 13.5px/1.5 var(--sans);color:var(--muted);animation:rise .6s .5s both}
+.hub-foot{margin:26px auto 0;max-width:440px;font:400 13.5px/1.5 var(--sans);color:var(--muted);animation:rise .6s .5s both}
+.hub-foot a{color:var(--accent-deep);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -60,8 +61,10 @@ body::before{content:"";position:fixed;inset:-50%;z-index:-1;pointer-events:none
   <h1 class="title">Emmadoku Games</h1>
   <p class="tag">Calm little puzzles. A fresh game every visit.</p>
   <section class="hub-grid" id="hubGrid" aria-label="Games"></section>
-  <p class="hub-foot">Your stats and settings are saved in this browser on this device.</p>
+  <section class="hub-progress" id="hubProgress" aria-label="Your progress" hidden></section>
+  <p class="hub-foot">Your progress is saved in this browser on this device. <a href="stats/#backup">Back it up</a> to keep it safe or move it to another device.</p>
 </main>
+<script src="shared/save.js"></script>
 <script src="shared/games.js"></script>
 </body>
 </html>
